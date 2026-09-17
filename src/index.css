@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --canvas-bg: #FBFBFD;
+    --canvas-ink: #000000;
+  }
+
+  body {
+    background-color: var(--canvas-bg);
+    color: var(--canvas-ink);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  /* Thin subtle scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #D4D4D4;
+    border-radius: 9999px;
+  }
+}
+
+@layer utilities {
+  .border-editorial {
+    border: 1px solid rgba(229, 229, 229, 0.9);
+  }
+
+  .border-editorial-subtle {
+    border: 1px solid rgba(245, 245, 245, 0.8);
+  }
+}
