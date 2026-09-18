@@ -80,29 +80,29 @@ export default function Hero({ onOpenResume }) {
           </div>
 
           {/* Right Column: Profile Visual */}
-          <div className="lg:col-span-5 relative">
+          <div className="lg:col-span-5 flex flex-col items-center">
             <motion.div
-              initial={{ opacity: 0, scale: 0.97, y: 16 }}
+              initial={{ opacity: 0, scale: 0.92, y: 16 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.2, ease: editorialEase }}
-              className="relative rounded-2xl overflow-hidden border border-neutral-200 bg-neutral-100 shadow-[0_4px_24px_rgba(0,0,0,0.04)]"
+              className="relative w-64 h-64 sm:w-80 sm:h-80 lg:w-[360px] lg:h-[360px] rounded-full overflow-hidden border-4 border-white shadow-[0_12px_36px_rgba(0,0,0,0.08)] bg-neutral-100 ring-1 ring-neutral-200/80 group"
             >
               <img
-                src="/assets/rapiporto.jpeg"
+                src="/assets/rapiporto-square.jpeg"
                 alt="Rapi - Frontend Developer"
-                className="w-full aspect-[3/4] object-cover object-[25%_center] grayscale contrast-[1.05] hover:grayscale-0 transition-all duration-700"
+                className="w-full h-full object-cover grayscale contrast-[1.05] group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700"
               />
             </motion.div>
 
             {/* Context Notes */}
-            <div className="grid grid-cols-2 gap-3 mt-3">
+            <div className="grid grid-cols-2 gap-3 mt-6 w-full max-w-sm sm:max-w-md">
               <motion.div
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.32, ease: editorialEase }}
-                className="p-4 rounded-xl border border-neutral-200 bg-white"
+                className="p-4 rounded-2xl border border-neutral-200 bg-white shadow-sm hover:border-neutral-300 transition-colors"
               >
-                <span className="text-xs text-neutral-500 block mb-0.5">Focus</span>
+                <span className="text-xs text-neutral-500 block mb-0.5 font-medium">Focus</span>
                 <span className="text-sm font-semibold text-black font-display">Web & Mobile</span>
               </motion.div>
 
@@ -110,9 +110,9 @@ export default function Hero({ onOpenResume }) {
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.4, ease: editorialEase }}
-                className="p-4 rounded-xl border border-neutral-200 bg-white"
+                className="p-4 rounded-2xl border border-neutral-200 bg-white shadow-sm hover:border-neutral-300 transition-colors"
               >
-                <span className="text-xs text-neutral-500 block mb-0.5">Core Tools</span>
+                <span className="text-xs text-neutral-500 block mb-0.5 font-medium">Core Tools</span>
                 <span className="text-sm font-semibold text-black font-display">React & TypeScript</span>
               </motion.div>
             </div>

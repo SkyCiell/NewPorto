@@ -32,9 +32,9 @@ export default function About() {
               className="relative rounded-2xl overflow-hidden border border-neutral-200 bg-neutral-100"
             >
               <img
-                src="/assets/rapiporto.jpeg"
-                alt="Rapi"
-                className="w-full aspect-[4/3] object-cover object-[center_48%] grayscale contrast-[1.05] hover:grayscale-0 transition-all duration-700"
+                src="/assets/Hirotaka-Nifuji.jpg"
+                alt="Hirotaka Nifuji"
+                className="w-full aspect-[16/9] object-cover grayscale-[80%] hover:grayscale-0 contrast-[1.02] transition-all duration-700"
               />
               <div className="p-5 border-t border-neutral-200 bg-white">
                 <div className="flex items-center justify-between text-xs text-neutral-600 mb-1">
