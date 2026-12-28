@@ -3,7 +3,7 @@ import { motion, useScroll, useTransform, useSpring } from 'framer-motion';
 import { journeyMilestones } from '../data/portfolioData';
 import { editorialEase, viewportConfig } from '../utils/motion';
 
-function MilestoneCard({ milestone, index }) {
+function MilestoneCard({ milestone, index, isDesktop }) {
   const itemRef = useRef(null);
 
   // Measure continuous scroll progress of this specific item relative to viewport
@@ -20,6 +20,8 @@ function MilestoneCard({ milestone, index }) {
     [isEven ? -20 : 20, 0]
   );
 
+  const yTranslate = useTransform(itemProgress, [0, 1], [14, 0]);
+
   const cardOpacity = useTransform(itemProgress, [0, 0.7, 1], [0.35, 0.85, 1]);
   const nodeScale = useTransform(itemProgress, [0, 0.7, 1], [0.85, 1.15, 1]);
 
@@ -33,7 +35,7 @@ function MilestoneCard({ milestone, index }) {
   return (
     <div
       ref={itemRef}
-      className={`relative w-full mb-14 last:mb-0 flex flex-col ${
+      className={`relative w-full mb-6 sm:mb-10 md:mb-14 last:mb-0 flex flex-col ${
         isEven ? 'md:flex-row' : 'md:flex-row-reverse'
       } items-start md:items-center`}
     >
@@ -56,10 +58,10 @@ function MilestoneCard({ milestone, index }) {
       </div>
 
       {/* Node Dot for Mobile (Left-aligned) */}
-      <div className="flex md:hidden absolute left-5 -translate-x-1/2 z-20 top-2 items-center justify-center pointer-events-none">
+      <div className="flex md:hidden absolute left-2.5 sm:left-4 -translate-x-1/2 z-20 top-5 items-center justify-center pointer-events-none">
         <motion.div
           style={{ scale: nodeScale }}
-          className={`w-4 h-4 rounded-full border-2 transition-colors duration-300 ${
+          className={`w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border-2 transition-colors duration-300 ${
             active ? 'bg-black border-black' : 'bg-white border-neutral-300'
           }`}
         />
@@ -67,16 +69,17 @@ function MilestoneCard({ milestone, index }) {
 
       {/* Content Column */}
       <div
-        className={`w-full md:w-1/2 pl-12 md:pl-0 ${
+        className={`w-full md:w-1/2 pl-8 sm:pl-11 md:pl-0 ${
           isEven ? 'md:pr-12 md:text-right' : 'md:pl-12 md:text-left'
         }`}
       >
         <motion.div
           style={{
-            x: xTranslate,
+            x: isDesktop ? xTranslate : 0,
+            y: isDesktop ? 0 : yTranslate,
             opacity: cardOpacity,
           }}
-          className={`p-6 rounded-2xl border transition-colors duration-300 ${
+          className={`p-4 sm:p-5 md:p-6 rounded-xl sm:rounded-2xl border transition-colors duration-300 ${
             active
               ? 'bg-white border-neutral-400 shadow-[0_4px_20px_rgba(0,0,0,0.04)]'
               : 'bg-white/60 border-neutral-200'
@@ -94,7 +97,7 @@ function MilestoneCard({ milestone, index }) {
           </div>
 
           {/* Title */}
-          <h3 className="text-lg font-bold tracking-tight text-black font-display mb-2">
+          <h3 className="text-base sm:text-lg font-bold tracking-tight text-black font-display mb-1.5 sm:mb-2">
             {milestone.title}
           </h3>
 
@@ -112,6 +115,16 @@ function MilestoneCard({ milestone, index }) {
 
 export default function Journey() {
   const containerRef = useRef(null);
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 768 : true
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)');
+    const onChange = (e) => setIsDesktop(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -130,9 +143,9 @@ export default function Journey() {
     <section
       id="journey"
       ref={containerRef}
-      className="py-24 md:py-32 border-t border-neutral-200 bg-[#FBFBFD] relative"
+      className="py-16 sm:py-20 md:py-32 border-t border-neutral-200 bg-[#FBFBFD] relative overflow-x-clip"
     >
-      <div className="max-w-5xl mx-auto px-6">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6">
         
         {/* Simple, Strong Section Heading */}
         <motion.h2
@@ -140,7 +153,7 @@ export default function Journey() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={viewportConfig}
           transition={{ duration: 0.65, ease: editorialEase }}
-          className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-black font-display mb-20 text-center"
+          className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-black font-display mb-10 sm:mb-14 md:mb-20 text-left md:text-center"
         >
           Journey
         </motion.h2>
@@ -160,10 +173,10 @@ export default function Journey() {
           </div>
 
           {/* Mobile Left Base Line */}
-          <div className="block md:hidden absolute left-5 top-2 bottom-4 w-[1.5px] -translate-x-1/2 bg-neutral-200" />
+          <div className="block md:hidden absolute left-2.5 sm:left-4 top-5 bottom-4 w-[1.5px] -translate-x-1/2 bg-neutral-200" />
 
           {/* Mobile Left Progress Line */}
-          <div className="block md:hidden absolute left-5 top-2 bottom-4 w-[1.5px] -translate-x-1/2 overflow-hidden pointer-events-none">
+          <div className="block md:hidden absolute left-2.5 sm:left-4 top-5 bottom-4 w-[1.5px] -translate-x-1/2 overflow-hidden pointer-events-none">
             <motion.div
               style={{ height: lineHeight }}
               className="w-full bg-black origin-top"
@@ -177,6 +190,7 @@ export default function Journey() {
                 key={milestone.id}
                 milestone={milestone}
                 index={idx}
+                isDesktop={isDesktop}
               />
             ))}
           </div>

@@ -37,6 +37,15 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [mobileMenuOpen]);
+
   const scrollToSection = (e, href) => {
     e.preventDefault();
     const target = document.querySelector(href);
@@ -49,12 +58,12 @@ export default function Navbar() {
   return (
     <>
       {/* Floating Header */}
-      <header className="fixed top-0 left-0 right-0 z-40 flex justify-center px-4 pt-4 md:pt-6 pointer-events-none transition-all duration-300">
+      <header className="fixed top-0 left-0 right-0 z-40 flex justify-center px-3 sm:px-4 pt-[max(0.75rem,env(safe-area-inset-top))] md:pt-6 pointer-events-none transition-all duration-300">
         <nav
-          className={`pointer-events-auto flex items-center justify-between gap-4 md:gap-8 px-5 md:px-7 py-2.5 rounded-full border transition-all duration-300 ${
+          className={`pointer-events-auto flex items-center justify-between gap-3 md:gap-5 lg:gap-8 w-full max-w-[440px] md:w-auto md:max-w-none pl-4 pr-2 md:px-5 lg:px-7 py-1 md:py-2.5 rounded-full border transition-all duration-300 ${
             hasScrolled
               ? 'bg-white/95 backdrop-blur-md border-neutral-300 shadow-[0_4px_20px_rgba(0,0,0,0.05)]'
-              : 'bg-white/80 backdrop-blur-sm border-neutral-200'
+              : 'bg-white/85 backdrop-blur-sm border-neutral-200'
           }`}
           aria-label="Main Navigation"
         >
@@ -62,13 +71,13 @@ export default function Navbar() {
           <a
             href="#home"
             onClick={(e) => scrollToSection(e, '#home')}
-            className="text-sm md:text-base font-bold tracking-tight text-black font-display hover:opacity-75 transition-opacity"
+            className="inline-flex items-center min-h-[44px] md:min-h-0 px-1 text-sm md:text-base font-bold tracking-tight text-black font-display hover:opacity-75 transition-opacity shrink-0"
           >
             Rapi
           </a>
 
           {/* Desktop Nav Items */}
-          <div className="hidden md:flex items-center gap-1">
+          <div className="hidden md:flex items-center gap-0.5 lg:gap-1">
             {NAV_ITEMS.map((item) => {
               const targetId = item.href.substring(1);
               const isActive = activeSection === targetId;
@@ -77,7 +86,7 @@ export default function Navbar() {
                   key={item.label}
                   href={item.href}
                   onClick={(e) => scrollToSection(e, item.href)}
-                  className={`relative px-3.5 py-1.5 text-xs font-medium tracking-wide transition-colors rounded-full ${
+                  className={`relative px-2.5 lg:px-3.5 py-1.5 text-xs font-medium tracking-wide whitespace-nowrap transition-colors rounded-full ${
                     isActive
                       ? 'text-black font-semibold'
                       : 'text-neutral-600 hover:text-black'
@@ -98,47 +107,66 @@ export default function Navbar() {
 
           {/* Mobile Menu Trigger */}
           <button
+            type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label="Toggle navigation menu"
-            className="md:hidden p-1.5 text-neutral-800 hover:bg-neutral-100 rounded-full transition-colors pointer-events-auto"
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-nav-drawer"
+            className="md:hidden inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[44px] px-3.5 text-xs font-semibold text-neutral-900 hover:bg-neutral-100 active:bg-neutral-200/70 rounded-full transition-colors pointer-events-auto"
           >
-            {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            <span>{mobileMenuOpen ? 'Close' : 'Menu'}</span>
+            {mobileMenuOpen ? <X className="w-4 h-4 shrink-0" /> : <Menu className="w-4 h-4 shrink-0" />}
           </button>
         </nav>
       </header>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Drawer Backdrop & Panel */}
       <AnimatePresence>
         {mobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-x-4 top-20 z-40 md:hidden bg-white border border-neutral-200 rounded-2xl p-4 shadow-xl"
-          >
-            <div className="flex flex-col gap-1">
-              {NAV_ITEMS.map((item) => {
-                const targetId = item.href.substring(1);
-                const isActive = activeSection === targetId;
-                return (
-                  <a
-                    key={item.label}
-                    href={item.href}
-                    onClick={(e) => scrollToSection(e, item.href)}
-                    className={`flex items-center justify-between px-4 py-3 text-sm rounded-xl transition-colors ${
-                      isActive
-                        ? 'bg-neutral-100 font-semibold text-black'
-                        : 'text-neutral-700 hover:bg-neutral-50'
-                    }`}
-                  >
-                    <span>{item.label}</span>
-                    {isActive && <span className="w-1.5 h-1.5 rounded-full bg-black" />}
-                  </a>
-                );
-              })}
-            </div>
-          </motion.div>
+          <>
+            <motion.div
+              key="mobile-nav-backdrop"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18 }}
+              onClick={() => setMobileMenuOpen(false)}
+              className="fixed inset-0 z-30 bg-black/20 backdrop-blur-[1px] md:hidden"
+              aria-hidden="true"
+            />
+            <motion.div
+              key="mobile-nav-drawer"
+              id="mobile-nav-drawer"
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.2 }}
+              style={{ top: 'calc(max(0.75rem, env(safe-area-inset-top)) + 4.25rem)' }}
+              className="fixed inset-x-3 sm:inset-x-4 z-40 md:hidden max-w-[440px] mx-auto max-h-[calc(100dvh-6rem)] overflow-y-auto bg-white border border-neutral-200 rounded-2xl p-2.5 shadow-xl"
+            >
+              <div className="flex flex-col gap-1">
+                {NAV_ITEMS.map((item) => {
+                  const targetId = item.href.substring(1);
+                  const isActive = activeSection === targetId;
+                  return (
+                    <a
+                      key={item.label}
+                      href={item.href}
+                      onClick={(e) => scrollToSection(e, item.href)}
+                      className={`flex items-center justify-between min-h-[48px] px-4 py-3 text-sm rounded-xl transition-colors active:scale-[0.99] ${
+                        isActive
+                          ? 'bg-neutral-100 font-semibold text-black'
+                          : 'text-neutral-700 hover:bg-neutral-50 active:bg-neutral-100'
+                      }`}
+                    >
+                      <span>{item.label}</span>
+                      {isActive && <span className="w-1.5 h-1.5 rounded-full bg-black shrink-0" />}
+                    </a>
+                  );
+                })}
+              </div>
+            </motion.div>
+          </>
         )}
       </AnimatePresence>
     </>

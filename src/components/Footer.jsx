@@ -1,39 +1,19 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { ArrowUp } from 'lucide-react';
 import { personalInfo } from '../data/portfolioData';
 
 export default function Footer() {
-  const [timeString, setTimeString] = useState('');
-
-  useEffect(() => {
-    const updateTime = () => {
-      const now = new Date();
-      const options = {
-        timeZone: 'Asia/Jakarta',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: false
-      };
-      setTimeString(new Intl.DateTimeFormat('en-GB', options).format(now));
-    };
-
-    updateTime();
-    const interval = setInterval(updateTime, 1000);
-    return () => clearInterval(interval);
-  }, []);
-
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
-    <footer className="py-12 border-t border-neutral-200 bg-[#FBFBFD]">
-      <div className="max-w-6xl mx-auto px-6">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-          
+    <footer className="pt-8 pb-[max(2rem,env(safe-area-inset-bottom))] md:py-12 border-t border-neutral-200 bg-[#FBFBFD]">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-4 md:gap-6">
+
           {/* Brand */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3 sm:gap-4">
             <span className="text-sm font-bold tracking-tight text-black font-display">
               Rapi
             </span>
@@ -43,19 +23,11 @@ export default function Footer() {
             </span>
           </div>
 
-          {/* Time & Location (Monochrome) */}
-          <div className="flex items-center gap-2 text-xs font-mono text-neutral-500">
-            <span>Jakarta (UTC+7)</span>
-            <span>•</span>
-            <span className="tabular-nums text-neutral-800 font-medium">
-              {timeString || '21:30:00'}
-            </span>
-          </div>
-
           {/* Back to top */}
           <button
+            type="button"
             onClick={scrollToTop}
-            className="inline-flex items-center gap-2 text-xs font-medium text-neutral-700 hover:text-black transition-colors"
+            className="inline-flex items-center gap-2 min-h-[44px] px-3 rounded-full text-xs font-medium text-neutral-700 hover:text-black hover:bg-neutral-100 active:scale-[0.98] transition-all"
           >
             <span>Back to top</span>
             <div className="p-1 rounded-full border border-neutral-300">

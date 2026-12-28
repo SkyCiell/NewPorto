@@ -1,8 +1,8 @@
 export const personalInfo = {
   name: "Rapi",
   role: "Frontend Developer",
-  tagline: "Developing responsive websites, mobile interfaces with React Native, and interactive digital experiences.",
-  bio: "I am a frontend developer focused on building clean, responsive web applications and mobile interfaces. My work centers on modular component architectures, thoughtful typography, and accessible user interactions.",
+  tagline: "Focused on frontend development, building responsive web applications, clean UI implementations, and interactive user experiences.",
+  bio: "I am a frontend developer focused on building responsive web applications and interactive user interfaces. My work centers on modular React architecture, thoughtful typography, and accessible browser interactions.",
   location: "Indonesia",
   email: "raffi.barzally@gmail.com",
   github: "https://github.com/SkyCiell",
@@ -15,19 +15,19 @@ export const personalInfo = {
 };
 
 export const aboutData = {
-  summary: "I am a frontend developer who works across web and mobile platforms. I focus on creating interfaces that are straightforward to use, performant, and faithful to design intentions.",
+  summary: "I am a frontend developer focused on the web. I turn designs into responsive, performant interfaces that are clear to navigate and faithful to visual intent.",
   focusAreas: [
     {
       title: "Frontend Development",
-      description: "Building responsive, modern web applications with React, TypeScript, and Tailwind CSS."
+      description: "Building responsive web applications and component systems with React, JavaScript, TypeScript, and Tailwind CSS."
     },
     {
-      title: "Mobile Development",
-      description: "Developing cross-platform mobile interfaces for iOS and Android using React Native and Expo."
+      title: "Interactive Interfaces",
+      description: "Crafting purposeful UI transitions, micro-interactions, and responsive browser experiences focused on clarity and feel."
     },
     {
       title: "UI/UX & Prototyping",
-      description: "Translating wireframes and Figma designs into accessible, interactive components with consistent typography and spacing."
+      description: "Translating wireframes and Figma designs into accessible, interactive web components with consistent typography and spacing."
     }
   ],
   approach: [
@@ -57,7 +57,7 @@ export const journeyMilestones = [
     id: "2025-building-exploring",
     year: "2025",
     title: "Building & Exploring",
-    description: "Continued learning through school projects and personal projects. Started focusing more on frontend development, React, UI/UX, and mobile development."
+    description: "Continued learning through school projects and personal projects, narrowing my focus to frontend development, React, and UI implementation."
   },
   {
     id: "2026-growing-developer",
@@ -94,49 +94,51 @@ export const skillCategories = [
 
 export const projectsData = [
   {
-    id: "buildforge",
-    title: "BuildForge",
-    tagline: "Interactive PC Configuration Engine",
-    description: "A modern, interactive PC configuration engine designed for hardware builders and enthusiasts. Features real-time component compatibility cross-referencing, automated TDP wattage calculation, dynamic cost estimation, and visual Chart.js price and weight distribution.",
-    image: "/assets/BuildForge-removebg-preview.png",
-    technologies: ["React 19", "Tailwind CSS", "Zustand", "Framer Motion", "Chart.js", "Vite"],
+    id: "astra",
+    title: "ASTRA",
+    tagline: "3D Digital Astronomical Observatory",
+    description: "An interactive 3D astronomical observatory built with React Three Fiber and Three.js for exploring the solar system, real space missions, and NASA open datasets in the browser.",
+    image: "/assets/astra-preview.png",
+    technologies: ["React", "TypeScript", "Three.js", "React Three Fiber", "Tailwind CSS", "Zustand"],
     features: [
-      "Interactive PC part picker with real-time socket (AM4, LGA1700), RAM, and form-factor compatibility cross-referencing",
-      "Combined TDP calculator and PSU wattage recommender for active hardware selections",
-      "Dynamic cost estimation with Chart.js visual price and component distribution charts",
-      "Comprehensive component catalog with fast brand filtering, socket specifications, and stock status",
-      "Personalized builder dashboard powered by Zustand state management and smooth Framer Motion interactions"
+      "Real-time 3D solar system scene with camera choreography, asteroid belt, starfield, and celestial body controls",
+      "Dedicated views for space missions, astronomical discoveries, and live observatory feeds",
+      "NASA open API integration with local response caching and interactive planet selector rail",
+      "Animated intro sequence and assistant drawer built for dark-space readability"
     ],
-    githubUrl: "https://github.com/SkyCiell/BuildForge"
+    liveUrl: "https://astra-vert-gamma.vercel.app/",
+    githubUrl: "https://github.com/SkyCiell/Astra"
   },
   {
-    id: "musicplayer",
-    title: "Music Player",
-    tagline: "Web Music Streaming Application",
-    description: "A modern web music streaming player crafted with a minimalist, responsive interface centered on fluid user experience. Allows users to search tracks, stream audio seamlessly, manage favorites lists, and enjoy clean, intuitive playback navigation.",
-    image: "/assets/MusicPlayer-removebg-preview.png",
-    technologies: ["JavaScript", "Tailwind CSS", "Audio API", "Vite"],
+    id: "atlas-zero",
+    title: "ATLAS ZERO",
+    tagline: "3D Neural Knowledge Universe & 2D Connectome",
+    description: "An interactive knowledge explorer structured like a human brain across seven disciplines, pairing a procedural 3D neural scene with a synchronized 2D D3 connectome, learning paths, and grounded AI study tools.",
+    image: "/assets/atlas-zero-preview.png",
+    technologies: ["React", "TypeScript", "Three.js", "D3.js", "Tailwind CSS", "Zustand"],
     features: [
-      "Smooth web audio streaming with real-time playback controls and track timeline scrubber",
-      "Instant track search and dynamic library filtering",
-      "Personalized favorites playlist management with local persistence",
-      "Minimalist, touch-friendly responsive interface tailored for desktop and mobile listening"
+      "Procedural 3D brain scene built with Three.js, React Three Fiber, and Drei with orbit presets and WebGL fallback",
+      "Synchronized 2D D3 force-directed connectome that shares selected topic and region filters with the 3D view",
+      "Seven subject regions covering 20 curated topics and 6 guided learning paths with local study collections",
+      "Express backend routing grounded Atlas AI queries with catalog lookup fallback, speech input, and narration"
     ],
-    githubUrl: "https://github.com/SkyCiell/MusicPlayer"
+    liveUrl: "https://atlas-zero-ten.vercel.app/",
+    githubUrl: "https://github.com/SkyCiell/Atlas-Zero"
   },
   {
-    id: "stagecase",
-    title: "StageCase",
-    tagline: "Online Event & Ticket Booking Platform",
-    description: "An online ticket booking web application crafted for live events, stage performances, and concerts. Provides an intuitive user journey for exploring upcoming shows, selecting ticket tiers, choosing seating categories, and completing seamless reservation flows.",
-    image: "/assets/StageCase-removebg-preview.png",
-    technologies: ["JavaScript", "Tailwind CSS", "Responsive UI", "REST API"],
+    id: "noctra",
+    title: "Noctra",
+    tagline: "Real-Time Digital Atmosphere & Audio Player",
+    description: "A real-time atmospheric dashboard built with Next.js combining live weather data, solar and lunar cycles, animated canvas visuals, synchronized lyrics, and ambient audio channels.",
+    image: "/assets/noctra-preview.png",
+    technologies: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Canvas API", "Web Audio API"],
     features: [
-      "Interactive event catalog with date filtering, venue details, and stage schedules",
-      "Tiered ticket category selection with dynamic subtotal calculations (Floor, Balcony, VIP)",
-      "Seat layout selector and interactive reservation summary flow",
-      "Mobile-friendly checkout experience with instant booking confirmation views"
+      "Live weather metrics, hourly forecast, and Open-Meteo integration paired with astronomical calculations",
+      "Atmosphere timeline, layered video backgrounds, and procedural canvas effects reacting to time and weather",
+      "Integrated music player dock with LRC synchronized lyrics, audio visualizer, and ambient soundboard",
+      "World clock modal, saved cities, keyboard shortcuts, and persisted user preferences"
     ],
-    githubUrl: "https://github.com/SkyCiell/StageCase"
+    liveUrl: "https://noctra-red.vercel.app/",
+    githubUrl: "https://github.com/SkyCiell/Noctra"
   }
 ];

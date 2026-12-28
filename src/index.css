@@ -8,10 +8,26 @@
     --canvas-ink: #000000;
   }
 
+  html {
+    overflow-x: clip;
+    scroll-padding-top: 5.5rem;
+  }
+
   body {
     background-color: var(--canvas-bg);
     color: var(--canvas-ink);
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  [role="button"]:focus-visible {
+    outline: 2px solid #000000;
+    outline-offset: 2px;
   }
 
   /* Thin subtle scrollbar */
