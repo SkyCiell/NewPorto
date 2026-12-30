@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Printer } from 'lucide-react';
 import { personalInfo, aboutData, journeyMilestones, skillCategories } from '../data/portfolioData';
@@ -9,24 +10,29 @@ export default function ResumeModal({ isOpen, onClose }) {
       if (e.key === 'Escape') onClose();
     };
     if (isOpen) {
+      document.documentElement.style.overflow = 'hidden';
       document.body.style.overflow = 'hidden';
       window.addEventListener('keydown', handleKeyDown);
     }
     return () => {
+      document.documentElement.style.overflow = '';
       document.body.style.overflow = '';
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
+  if (!isOpen || typeof document === 'undefined') return null;
 
   const handlePrint = () => {
     window.print();
   };
 
-  return (
+  return createPortal(
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-2.5 sm:p-6 overflow-y-auto print:p-0">
+      <div
+        data-lenis-prevent
+        className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-2.5 sm:p-6 overflow-hidden print:static print:overflow-visible print:p-0"
+      >
         {/* Backdrop */}
         <motion.div
           initial={{ opacity: 0 }}
@@ -74,7 +80,10 @@ export default function ResumeModal({ isOpen, onClose }) {
           </div>
 
           {/* Printable CV Content */}
-          <div className="overflow-y-auto overscroll-contain p-5 sm:p-8 md:p-12 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-12 space-y-6 sm:space-y-8 bg-white text-black print:p-0">
+          <div
+            data-lenis-prevent
+            className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y p-5 sm:p-8 md:p-12 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-12 space-y-6 sm:space-y-8 bg-white text-black print:overflow-visible print:p-0"
+          >
             {/* CV Title Header */}
             <div className="border-b border-neutral-200 pb-5 sm:pb-6">
               <h2 id="resume-modal-title" className="text-2xl sm:text-3xl font-bold tracking-tight font-display mb-1 text-black">
@@ -149,6 +158,7 @@ export default function ResumeModal({ isOpen, onClose }) {
           </div>
         </motion.div>
       </div>
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }

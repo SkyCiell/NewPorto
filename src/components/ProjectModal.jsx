@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ExternalLink } from 'lucide-react';
 import { GithubIcon } from './Icons';
@@ -9,20 +10,25 @@ export default function ProjectModal({ project, onClose }) {
       if (e.key === 'Escape') onClose();
     };
     if (project) {
+      document.documentElement.style.overflow = 'hidden';
       document.body.style.overflow = 'hidden';
       window.addEventListener('keydown', handleKeyDown);
     }
     return () => {
+      document.documentElement.style.overflow = '';
       document.body.style.overflow = '';
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [project, onClose]);
 
-  if (!project) return null;
+  if (!project || typeof document === 'undefined') return null;
 
-  return (
+  return createPortal(
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-2.5 sm:p-6 overflow-y-auto">
+      <div
+        data-lenis-prevent
+        className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-2.5 sm:p-6 overflow-hidden"
+      >
         {/* Backdrop */}
         <motion.div
           initial={{ opacity: 0 }}
@@ -59,7 +65,10 @@ export default function ProjectModal({ project, onClose }) {
           </div>
 
           {/* Scrollable Content */}
-          <div className="overflow-y-auto overscroll-contain p-4 sm:p-6 md:p-8 space-y-5 sm:space-y-6">
+          <div
+            data-lenis-prevent
+            className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y p-4 sm:p-6 md:p-8 space-y-5 sm:space-y-6"
+          >
             {/* Image Preview */}
             <div className="rounded-xl overflow-hidden border border-neutral-200 bg-neutral-100">
               <img
@@ -101,11 +110,7 @@ export default function ProjectModal({ project, onClose }) {
               </div>
             )}
 
-            {/* Technologies */}Jakarta (UTC+7)
-            •
-            10:30:11
-
-
+            {/* Technologies */}
             <div>
               <h4 className="text-xs font-semibold text-neutral-900 uppercase tracking-wider mb-2.5">
                 Technologies
@@ -157,6 +162,7 @@ export default function ProjectModal({ project, onClose }) {
           </div>
         </motion.div>
       </div>
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }
