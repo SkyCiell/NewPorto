@@ -94,6 +94,22 @@ export const skillCategories = [
 
 export const projectsData = [
   {
+    id: "ace",
+    title: "ACE",
+    tagline: "Interactive 3D Playing Card Universe",
+    description: "A gothic 3D web experience built with React Three Fiber and GSAP across four playing card realms, pairing scroll-driven camera transitions with interactive puzzles, relics, and a 3D card inspector.",
+    image: "/assets/ace-preview.png",
+    technologies: ["React", "TypeScript", "Three.js", "React Three Fiber", "GSAP", "Lenis"],
+    features: [
+      "Five continuous 3D scenes spanning the opening ACE portal and four suit realms: Hearts, Spades, Diamonds, and Clubs",
+      "Synchronized Lenis smooth scroll and GSAP ScrollTrigger driving camera travel, fog, and lighting palettes across realms",
+      "Interactive card deck modal, 3D card inspector, hidden relics, and realm-specific puzzles leading to a final hand",
+      "Responsive viewport profile handling, ambient audio toggle, reduced-motion support, and WebGL fallback guard"
+    ],
+    liveUrl: "https://ace-alpha-seven.vercel.app/",
+    githubUrl: "https://github.com/SkyCiell/Ace"
+  },
+  {
     id: "astra",
     title: "ASTRA",
     tagline: "3D Digital Astronomical Observatory",
