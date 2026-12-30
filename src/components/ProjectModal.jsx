@@ -78,14 +78,11 @@ export default function ProjectModal({ project, onClose }) {
               />
             </div>
 
-            {/* Title & Tagline */}
+            {/* Title */}
             <div>
-              <h3 id="project-modal-title" className="text-xl sm:text-2xl font-bold tracking-tight text-black font-display mb-1">
+              <h3 id="project-modal-title" className="text-xl sm:text-2xl font-bold tracking-tight text-black font-display">
                 {project.title}
               </h3>
-              <p className="text-sm text-neutral-600 font-medium">
-                {project.tagline}
-              </p>
             </div>
 
             {/* Description */}

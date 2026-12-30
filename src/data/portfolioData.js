@@ -96,7 +96,6 @@ export const projectsData = [
   {
     id: "ace",
     title: "ACE",
-    tagline: "Interactive 3D Playing Card Universe",
     description: "A gothic 3D web experience built with React Three Fiber and GSAP across four playing card realms, pairing scroll-driven camera transitions with interactive puzzles, relics, and a 3D card inspector.",
     image: "/assets/ace-preview.png",
     technologies: ["React", "TypeScript", "Three.js", "React Three Fiber", "GSAP", "Lenis"],
@@ -112,7 +111,6 @@ export const projectsData = [
   {
     id: "astra",
     title: "ASTRA",
-    tagline: "3D Digital Astronomical Observatory",
     description: "An interactive 3D astronomical observatory built with React Three Fiber and Three.js for exploring the solar system, real space missions, and NASA open datasets in the browser.",
     image: "/assets/astra-preview.png",
     technologies: ["React", "TypeScript", "Three.js", "React Three Fiber", "Tailwind CSS", "Zustand"],
@@ -128,7 +126,6 @@ export const projectsData = [
   {
     id: "atlas-zero",
     title: "ATLAS ZERO",
-    tagline: "3D Neural Knowledge Universe & 2D Connectome",
     description: "An interactive knowledge explorer structured like a human brain across seven disciplines, pairing a procedural 3D neural scene with a synchronized 2D D3 connectome, learning paths, and grounded AI study tools.",
     image: "/assets/atlas-zero-preview.png",
     technologies: ["React", "TypeScript", "Three.js", "D3.js", "Tailwind CSS", "Zustand"],
@@ -144,7 +141,6 @@ export const projectsData = [
   {
     id: "noctra",
     title: "Noctra",
-    tagline: "Real-Time Digital Atmosphere & Audio Player",
     description: "A real-time atmospheric dashboard built with Next.js combining live weather data, solar and lunar cycles, animated canvas visuals, synchronized lyrics, and ambient audio channels.",
     image: "/assets/noctra-preview.png",
     technologies: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Canvas API", "Web Audio API"],

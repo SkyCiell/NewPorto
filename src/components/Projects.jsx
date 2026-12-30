@@ -100,11 +100,6 @@ export default function Projects() {
                   className={`lg:col-span-5 flex flex-col justify-center ${isReversed ? 'lg:order-1' : 'lg:order-2'
                     }`}
                 >
-                  {/* Tagline */}
-                  <span className="text-xs text-neutral-500 mb-1.5 sm:mb-2 block">
-                    {project.tagline}
-                  </span>
-
                   {/* Project Title */}
                   <h3 className="text-2xl sm:text-3xl font-bold tracking-tight text-black font-display mb-3 sm:mb-4">
                     {project.title}
