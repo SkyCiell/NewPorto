@@ -1,19 +1,146 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowUpRight, Send, CheckCircle2, Copy, Check } from 'lucide-react';
+import { ArrowUpRight, Send, CheckCircle2, Copy, Check, AlertCircle, Loader2 } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from './Icons';
 import { personalInfo } from '../data/portfolioData';
 import { editorialEase, viewportConfig } from '../utils/motion';
 
-export default function Contact() {
-  const [formData, setFormData] = useState({ name: '', email: '', message: '' });
-  const [submitted, setSubmitted] = useState(false);
-  const [copiedEmail, setCopiedEmail] = useState(false);
+const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY || '';
+const EMAIL_RE = /^[^\s@<>",;:()[\]\\]+@[^\s@<>",;:()[\]\\]+\.[^\s@<>",;:()[\]\\]{2,}$/;
 
-  const handleSubmit = (e) => {
+export default function Contact() {
+  const [formData, setFormData] = useState({ name: '', email: '', message: '', website: '' });
+  const [status, setStatus] = useState('idle'); // 'idle' | 'submitting' | 'success' | 'error'
+  const [errorMessage, setErrorMessage] = useState('');
+  const [copiedEmail, setCopiedEmail] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const startedAtRef = useRef(0);
+  const turnstileRef = useRef(null);
+  const widgetIdRef = useRef(null);
+  const isSuccess = status === 'success';
+
+  useEffect(() => {
+    startedAtRef.current = Date.now();
+  }, []);
+
+  useEffect(() => {
+    if (isSuccess || !TURNSTILE_SITE_KEY || !turnstileRef.current) return undefined;
+
+    let cancelled = false;
+    const renderWidget = () => {
+      if (cancelled || !window.turnstile || !turnstileRef.current || widgetIdRef.current !== null) return;
+      widgetIdRef.current = window.turnstile.render(turnstileRef.current, {
+        sitekey: TURNSTILE_SITE_KEY,
+        theme: 'light',
+        callback: (token) => setTurnstileToken(token),
+        'expired-callback': () => setTurnstileToken(''),
+        'error-callback': () => setTurnstileToken(''),
+      });
+    };
+
+    if (window.turnstile) {
+      renderWidget();
+      return () => {
+        cancelled = true;
+        if (widgetIdRef.current !== null && window.turnstile) {
+          window.turnstile.remove(widgetIdRef.current);
+          widgetIdRef.current = null;
+        }
+      };
+    }
+
+    const scriptId = 'cf-turnstile-script';
+    let script = document.getElementById(scriptId);
+    if (!script) {
+      script = document.createElement('script');
+      script.id = scriptId;
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      script.async = true;
+      script.defer = true;
+      document.head.appendChild(script);
+    }
+    script.addEventListener('load', renderWidget);
+
+    return () => {
+      cancelled = true;
+      script.removeEventListener('load', renderWidget);
+      if (widgetIdRef.current !== null && window.turnstile) {
+        window.turnstile.remove(widgetIdRef.current);
+        widgetIdRef.current = null;
+      }
+    };
+  }, [isSuccess]);
+
+  const resetTurnstile = () => {
+    setTurnstileToken('');
+    if (widgetIdRef.current !== null && window.turnstile) {
+      window.turnstile.reset(widgetIdRef.current);
+    }
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.name || !formData.email || !formData.message) return;
-    setSubmitted(true);
+    if (status === 'submitting') return;
+
+    const name = formData.name.trim();
+    const email = formData.email.trim();
+    const message = formData.message.trim();
+
+    if (name.length < 2 || name.length > 100) {
+      setStatus('error');
+      setErrorMessage('Please enter your name (2 to 100 characters).');
+      return;
+    }
+    if (!EMAIL_RE.test(email) || email.length > 254) {
+      setStatus('error');
+      setErrorMessage('Please enter a valid email address.');
+      return;
+    }
+    if (message.length < 10 || message.length > 3000) {
+      setStatus('error');
+      setErrorMessage('Message must be between 10 and 3000 characters.');
+      return;
+    }
+    if (TURNSTILE_SITE_KEY && !turnstileToken) {
+      setStatus('error');
+      setErrorMessage('Please complete the security check before sending.');
+      return;
+    }
+
+    setStatus('submitting');
+    setErrorMessage('');
+
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name,
+          email,
+          message,
+          website: formData.website,
+          startedAt: startedAtRef.current,
+          turnstileToken: TURNSTILE_SITE_KEY ? turnstileToken : undefined,
+        }),
+      });
+
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setStatus('error');
+        setErrorMessage(data?.error || 'Failed to send message. Please try again.');
+        resetTurnstile();
+        return;
+      }
+
+      setStatus('success');
+      setFormData({ name: '', email: '', message: '', website: '' });
+      setTurnstileToken('');
+      startedAtRef.current = Date.now();
+    } catch {
+      setStatus('error');
+      setErrorMessage('Network error while sending. Please check your connection or email directly.');
+      resetTurnstile();
+    }
   };
 
   const handleCopyEmail = () => {
@@ -139,7 +266,7 @@ export default function Contact() {
               className="p-5 sm:p-7 md:p-8 rounded-2xl border border-neutral-200 bg-white shadow-[0_4px_24px_rgba(0,0,0,0.02)]"
             >
 
-              {submitted ? (
+              {status === 'success' ? (
                 <motion.div
                   initial={{ opacity: 0, scale: 0.96 }}
                   animate={{ opacity: 1, scale: 1 }}
@@ -152,13 +279,14 @@ export default function Contact() {
                     Message Sent
                   </h4>
                   <p className="text-sm text-neutral-600 max-w-xs mb-6">
-                    Thank you. I will review your message and get back to you.
+                    Your message has been delivered to my inbox. I will review it and reply when available.
                   </p>
                   <button
                     type="button"
                     onClick={() => {
-                      setSubmitted(false);
-                      setFormData({ name: '', email: '', message: '' });
+                      setStatus('idle');
+                      setErrorMessage('');
+                      startedAtRef.current = Date.now();
                     }}
                     className="inline-flex items-center min-h-[44px] px-4 text-xs font-semibold text-black underline hover:opacity-75"
                   >
@@ -166,7 +294,39 @@ export default function Contact() {
                   </button>
                 </motion.div>
               ) : (
-                <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
+                <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5" noValidate>
+                  {/* Honeypot field hidden from human users */}
+                  <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+                    <label htmlFor="website">Website</label>
+                    <input
+                      type="text"
+                      id="website"
+                      name="website"
+                      tabIndex={-1}
+                      autoComplete="new-password"
+                      value={formData.website}
+                      onChange={(e) => setFormData({ ...formData, website: e.target.value })}
+                    />
+                  </div>
+
+                  {status === 'error' && errorMessage && (
+                    <div
+                      role="alert"
+                      className="flex items-start gap-2.5 p-3.5 rounded-xl border border-neutral-300 bg-neutral-50 text-xs sm:text-sm text-neutral-900"
+                    >
+                      <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-black" />
+                      <div className="space-y-1">
+                        <p>{errorMessage}</p>
+                        <a
+                          href={`mailto:${personalInfo.email}`}
+                          className="inline-block text-xs font-semibold underline hover:opacity-75"
+                        >
+                          Open email app instead
+                        </a>
+                      </div>
+                    </div>
+                  )}
+
                   <motion.div
                     initial={{ opacity: 0, y: 12 }}
                     whileInView={{ opacity: 1, y: 0 }}
@@ -182,11 +342,19 @@ export default function Contact() {
                     <input
                       type="text"
                       id="name"
+                      name="name"
                       required
+                      minLength={2}
+                      maxLength={100}
+                      autoComplete="name"
+                      disabled={status === 'submitting'}
                       placeholder="Jane Doe"
                       value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className="w-full min-h-[48px] px-4 py-3 rounded-xl border border-neutral-200 bg-neutral-50/50 text-black text-base sm:text-sm focus:outline-none focus:border-black transition-colors placeholder:text-neutral-400"
+                      onChange={(e) => {
+                        setFormData({ ...formData, name: e.target.value });
+                        if (status === 'error') setStatus('idle');
+                      }}
+                      className="w-full min-h-[48px] px-4 py-3 rounded-xl border border-neutral-200 bg-neutral-50/50 text-black text-base sm:text-sm focus:outline-none focus:border-black disabled:opacity-60 transition-colors placeholder:text-neutral-400"
                     />
                   </motion.div>
 
@@ -205,11 +373,18 @@ export default function Contact() {
                     <input
                       type="email"
                       id="email"
+                      name="email"
                       required
+                      maxLength={254}
+                      autoComplete="email"
+                      disabled={status === 'submitting'}
                       placeholder="jane@example.com"
                       value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="w-full min-h-[48px] px-4 py-3 rounded-xl border border-neutral-200 bg-neutral-50/50 text-black text-base sm:text-sm focus:outline-none focus:border-black transition-colors placeholder:text-neutral-400"
+                      onChange={(e) => {
+                        setFormData({ ...formData, email: e.target.value });
+                        if (status === 'error') setStatus('idle');
+                      }}
+                      className="w-full min-h-[48px] px-4 py-3 rounded-xl border border-neutral-200 bg-neutral-50/50 text-black text-base sm:text-sm focus:outline-none focus:border-black disabled:opacity-60 transition-colors placeholder:text-neutral-400"
                     />
                   </motion.div>
 
@@ -227,14 +402,25 @@ export default function Contact() {
                     </label>
                     <textarea
                       id="message"
+                      name="message"
                       rows={4}
                       required
+                      minLength={10}
+                      maxLength={3000}
+                      disabled={status === 'submitting'}
                       placeholder="Write your message..."
                       value={formData.message}
-                      onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                      className="w-full px-4 py-3 rounded-xl border border-neutral-200 bg-neutral-50/50 text-black text-base sm:text-sm focus:outline-none focus:border-black transition-colors resize-none placeholder:text-neutral-400"
+                      onChange={(e) => {
+                        setFormData({ ...formData, message: e.target.value });
+                        if (status === 'error') setStatus('idle');
+                      }}
+                      className="w-full px-4 py-3 rounded-xl border border-neutral-200 bg-neutral-50/50 text-black text-base sm:text-sm focus:outline-none focus:border-black disabled:opacity-60 transition-colors resize-none placeholder:text-neutral-400"
                     />
                   </motion.div>
+
+                  {TURNSTILE_SITE_KEY && (
+                    <div ref={turnstileRef} className="min-h-[65px]" />
+                  )}
 
                   <motion.button
                     initial={{ opacity: 0, y: 12 }}
@@ -242,10 +428,20 @@ export default function Contact() {
                     viewport={viewportConfig}
                     transition={{ duration: 0.6, delay: 0.44, ease: editorialEase }}
                     type="submit"
-                    className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-xl bg-black text-white text-sm font-semibold tracking-wide hover:bg-neutral-800 active:scale-[0.99] transition-all shadow-sm"
+                    disabled={status === 'submitting'}
+                    className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-xl bg-black text-white text-sm font-semibold tracking-wide hover:bg-neutral-800 active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed transition-all shadow-sm"
                   >
-                    <span>Send Message</span>
-                    <Send className="w-3.5 h-3.5" />
+                    {status === 'submitting' ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>Sending...</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>Send Message</span>
+                        <Send className="w-3.5 h-3.5" />
+                      </>
+                    )}
                   </motion.button>
                 </form>
               )}
